@@ -29,8 +29,6 @@ from sklearn.svm import LinearSVC
 from feature_extractor import Features
 
 
-# ── Feature vector builder ────────────────────────────────────────────────────
-
 def _feature_vector(features: Features) -> list[float]:
     """Convert a Features object to a numeric vector for sklearn models."""
     return [
