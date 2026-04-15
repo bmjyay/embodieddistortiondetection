@@ -1,23 +1,22 @@
-# ── Audio capture & ASR ───────────────────────────────────────────────────────
+# audio 
 pyaudio>=0.2.14
 openai-whisper>=20231117
 numpy>=1.24.0
 soundfile>=0.12.1
 
-# ── NLP ───────────────────────────────────────────────────────────────────────
+# nlp
 spacy>=3.7.0
 # After install run: python3 -m spacy download en_core_web_sm
 nltk>=3.8.1
 
-# ── LLM API ───────────────────────────────────────────────────────────────────
+#llm api antrhopic
 anthropic>=0.25.0
 
-# ── ML baselines ──────────────────────────────────────────────────────────────
+#ml baseline
 scikit-learn>=1.4.0
 
-# ── Haptic (Raspberry Pi only — comment out on dev laptops) ───────────────────
+# haptic
 # adafruit-circuitpython-drv2605>=1.3.0
 # adafruit-blinka>=8.0.0
 
-# ── Testing ───────────────────────────────────────────────────────────────────
 pytest>=8.0.0
