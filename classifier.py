@@ -18,7 +18,8 @@ from feature_extractor import Features
 
 _client: anthropic.Anthropic | None = None
 
-# ── Prompt ────────────────────────────────────────────────────────────────────
+#prompt 
+
 
 _SYSTEM_PROMPT = """\
 You are an expert cognitive behavioural therapy (CBT) analyst.  Your task is \
@@ -58,9 +59,6 @@ Guidelines:
 - Explanation should be empathetic and helpful, not clinical or judgmental
 """
 
-
-# ── Public types ──────────────────────────────────────────────────────────────
-
 @dataclass
 class Classification:
     distortion_type: str
@@ -77,8 +75,7 @@ class Classification:
         }
 
 
-# ── Internal helpers ──────────────────────────────────────────────────────────
-
+# some helpers
 def _get_client() -> anthropic.Anthropic:
     global _client
     if _client is None:
@@ -129,7 +126,7 @@ def _heuristic_classify(features: Features) -> tuple[str, float, str]:
     return "none", 0.0, ""
 
 
-# ── Public API ────────────────────────────────────────────────────────────────
+# api (public) 
 
 def classify(text: str, features: Features) -> Classification:
     """Send utterance + features to Claude and return a Classification.
