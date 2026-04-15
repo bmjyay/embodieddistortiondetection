@@ -18,7 +18,7 @@ from config import (
 )
 
 
-# ── Haptic ────────────────────────────────────────────────────────────────────
+# HAPTICCC
 
 def buzz(effect: int = HAPTIC_EFFECT) -> None:
     """Trigger a single haptic waveform on the DRV2605L over I2C.
@@ -42,7 +42,7 @@ def buzz(effect: int = HAPTIC_EFFECT) -> None:
         print(f"[feedback] Haptic error: {exc}")
 
 
-# ── Text-to-speech ────────────────────────────────────────────────────────────
+# TTTTSSSSS
 
 def speak(text: str) -> None:
     """Synthesise speech via Piper TTS and play through ALSA (aplay).
@@ -74,7 +74,7 @@ def speak(text: str) -> None:
             os.unlink(wav_path)
 
 
-# ── Display ───────────────────────────────────────────────────────────────────
+# display
 
 def update_display(distortion_type: str, confidence: float, explanation: str) -> None:
     """Write a status card to the Waveshare 4.3" HDMI LCD.
@@ -95,9 +95,6 @@ def update_display(distortion_type: str, confidence: float, explanation: str) ->
         f"  {explanation}\n"
         f"{bar}\n"
     )
-
-
-# ── Orchestrator ──────────────────────────────────────────────────────────────
 
 def deliver_feedback(classification) -> None:
     """Gate on confidence and dispatch haptic + audio feedback.
