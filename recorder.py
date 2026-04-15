@@ -54,7 +54,7 @@ def record_utterance() -> bytes | None:
     speaking = False
     start_time: float | None = None
 
-    # Number of consecutive silent chunks that signals end of utterance.
+    #  of consecutive silent chunks (aka end of utternace) 
     silence_chunk_limit = int(SILENCE_DURATION * SAMPLE_RATE / CHUNK_SIZE)
 
     try:
