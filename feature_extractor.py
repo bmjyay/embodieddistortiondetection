@@ -13,17 +13,12 @@ import spacy
 
 _nlp: spacy.language.Language | None = None
 
-
 def _get_nlp() -> spacy.language.Language:
     global _nlp
     if _nlp is None:
         print("[feature_extractor] Loading spaCy en_core_web_sm…")
         _nlp = spacy.load("en_core_web_sm")
     return _nlp
-
-
-# ── Lexicons ──────────────────────────────────────────────────────────────────
-
 ABSOLUTIST_TERMS: frozenset[str] = frozenset({
     "always", "never", "everyone", "no one", "nobody", "everybody",
     "everything", "nothing", "all", "none", "every", "forever",
@@ -68,9 +63,6 @@ LABELLING_TERMS: frozenset[str] = frozenset({
 
 _FIRST_PERSON = frozenset({"i", "me", "my", "myself", "mine"})
 
-
-# ── Feature dataclass ─────────────────────────────────────────────────────────
-
 @dataclass
 class Features:
     text: str
@@ -110,10 +102,6 @@ class Features:
             "sentence_count": self.sentence_count,
             "word_count": self.word_count,
         }
-
-
-# ── Public API ────────────────────────────────────────────────────────────────
-
 def extract_features(text: str) -> Features:
     """Return a populated Features object for the given utterance."""
     nlp = _get_nlp()
@@ -126,38 +114,30 @@ def extract_features(text: str) -> Features:
     tokens = [t for t in doc if not t.is_space]
     f.word_count = len(tokens)
 
-    # Absolutist terms (word-boundary aware)
     for term in ABSOLUTIST_TERMS:
         if re.search(r"\b" + re.escape(term) + r"\b", lower):
             f.absolutist_count += 1
             f.absolutist_terms.append(term)
 
-    # Catastrophising terms
     for term in CATASTROPHISING_TERMS:
         if re.search(r"\b" + re.escape(term) + r"\b", lower):
             f.catastrophising_count += 1
             f.catastrophising_terms.append(term)
 
-    # Mind reading
     f.mind_reading = any(re.search(p, lower) for p in MIND_READING_PATTERNS)
 
-    # Fortune telling
     f.fortune_telling = any(re.search(p, lower) for p in FORTUNE_TELLING_PATTERNS)
 
-    # Emotional reasoning
     f.emotional_reasoning = any(
         re.search(p, lower) for p in EMOTIONAL_REASONING_PATTERNS
     )
 
-    # Self-labelling
     found = [t for t in LABELLING_TERMS if re.search(r"\b" + re.escape(t) + r"\b", lower)]
     f.self_labelling = bool(found)
     f.labelling_terms = found
 
-    # Negation (spaCy dependency label)
     f.negation_present = any(t.dep_ == "neg" for t in doc)
 
-    # First-person pronoun density
     if tokens:
         fp_count = sum(1 for t in tokens if t.text.lower() in _FIRST_PERSON)
         f.personal_pronoun_ratio = fp_count / len(tokens)
