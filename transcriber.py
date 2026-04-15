@@ -40,7 +40,7 @@ def transcribe(pcm_bytes: bytes) -> str:
     """
     model = _get_model()
 
-    # Whisper needs float32 in [-1.0, 1.0] at 16 kHz.
+    # whisper needs float32 in [-1.0, 1.0] at 16 kHz.
     audio = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float32)
     audio /= 32768.0
 
