@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 set -euo pipefail
 
 echo "════════════════════════════════════════════════════════"
@@ -16,24 +15,19 @@ sudo apt-get install -y \
     i2c-tools \
     sqlite3
 
-#  enable the I2for DRV2605L haptic driver
 echo "Enabling I2C interface…"
 sudo raspi-config nonint do_i2c 0
 
-# verifying that the device appears
 echo "I2C devices found:"
 sudo i2cdetect -y 1 || echo "(no I2C devices detected yet — check wiring)"
 
-# py vir env
 VENV_DIR="$HOME/venv/distortion"
 python3 -m venv "$VENV_DIR"
-# shellcheck disable=SC1091
 source "$VENV_DIR/bin/activate"
 
 pip install --upgrade pip wheel
 pip install -r requirements.txt
 
-#spaCy model for language
 python3 -m spacy download en_core_web_sm
 
 python3 -c "
@@ -43,7 +37,6 @@ nltk.download('averaged_perceptron_tagger')
 nltk.download('stopwords')
 "
 
-# adafruit libraries for haptic driver
 pip install adafruit-circuitpython-drv2605 adafruit-blinka
 
 PIPER_VERSION="1.2.0"
@@ -61,7 +54,6 @@ echo "  # Download a .onnx voice model from https://huggingface.co/rhasspy/piper
 echo "  # e.g. en_US-lessac-medium.onnx → /home/pi/models/"
 echo ""
 
-# waveshaer
 echo "Waveshare display: edit /boot/config.txt if you need 800×480 @ 60Hz."
 echo "  hdmi_group=2"
 echo "  hdmi_mode=87"
