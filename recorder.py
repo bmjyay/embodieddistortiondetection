@@ -1,4 +1,4 @@
-"""Stage 1: PyAudio microphone capture with Voice Activity Detection (VAD).
+"""Step 2: PyAudio microphone capture with Voice Activity Detection (VAD).
 
 Records audio until a period of silence follows speech, then returns the raw
 PCM bytes for the transcription stage.
@@ -54,7 +54,6 @@ def record_utterance() -> bytes | None:
     speaking = False
     start_time: float | None = None
 
-    #  of consecutive silent chunks (aka end of utternace) 
     silence_chunk_limit = int(SILENCE_DURATION * SAMPLE_RATE / CHUNK_SIZE)
 
     try:
