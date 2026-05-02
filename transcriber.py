@@ -1,4 +1,4 @@
-"""Stage 2: On-device speech-to-text via OpenAI Whisper.
+"""Step 2: on-device speech-to-text via OpenAI Whisper.
 
 Whisper runs entirely on the Raspberry Pi — no cloud call required.
 The model is loaded once and cached for subsequent calls.
@@ -39,8 +39,6 @@ def transcribe(pcm_bytes: bytes) -> str:
         Returns an empty string if Whisper produced no output.
     """
     model = _get_model()
-
-    # whisper needs float32 in [-1.0, 1.0] at 16 kHz.
     audio = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float32)
     audio /= 32768.0
 
