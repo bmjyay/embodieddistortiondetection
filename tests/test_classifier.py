@@ -1,9 +1,3 @@
-"""Unit tests for classifier.py.
-
-Uses unittest.mock to avoid real Claude API calls.  Tests cover both the
-happy path (well-formed JSON response) and error fallbacks.
-"""
-
 import json
 import sys
 import os
@@ -13,8 +7,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 from feature_extractor import Features
-
-
 def _make_features(**kwargs) -> Features:
     defaults = dict(
         text="test",
@@ -34,8 +26,7 @@ def _make_features(**kwargs) -> Features:
     )
     defaults.update(kwargs)
     return Features(**defaults)
-
-
+    
 class TestClassifyHappyPath:
     def test_returns_classification_from_api(self):
         api_response = json.dumps({
@@ -52,8 +43,6 @@ class TestClassifyHappyPath:
             with patch("classifier.anthropic.Anthropic") as MockAnthropic:
                 instance = MockAnthropic.return_value
                 instance.messages.create.return_value = mock_message
-
-                # Reset cached client
                 import classifier
                 classifier._client = None
 
@@ -82,9 +71,7 @@ class TestClassifyHappyPath:
 
                 import classifier
                 classifier._client = None
-
                 result = classifier.classify("I always mess up.", _make_features())
-
         assert result.triggered is False  # 0.50 < 0.65
 
     def test_none_distortion_not_triggered(self):
@@ -102,10 +89,8 @@ class TestClassifyHappyPath:
             with patch("classifier.anthropic.Anthropic") as MockAnthropic:
                 instance = MockAnthropic.return_value
                 instance.messages.create.return_value = mock_message
-
                 import classifier
                 classifier._client = None
-
                 result = classifier.classify("Today was a good day.", _make_features())
 
         assert result.triggered is False
@@ -115,8 +100,6 @@ class TestClassifyFallback:
     def test_heuristic_fires_on_absolutist_terms(self):
         import classifier
         classifier._client = None
-
-        # No API key → EnvironmentError → heuristic
         with patch.dict(os.environ, {}, clear=True):
             os.environ.pop("ANTHROPIC_API_KEY", None)
             f = _make_features(absolutist_count=2, absolutist_terms=["always", "never"])
