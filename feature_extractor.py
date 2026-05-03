@@ -1,18 +1,8 @@
-"""Stage 3: Linguistic feature extraction via spaCy and regex lexicons.
-
-Produces a Features dataclass that is passed both to the Claude classifier
-and stored in the SQLite event log.
-"""
-
 from __future__ import annotations
-
 import re
 from dataclasses import dataclass, field
-
 import spacy
-
 _nlp: spacy.language.Language | None = None
-
 def _get_nlp() -> spacy.language.Language:
     global _nlp
     if _nlp is None:
@@ -31,7 +21,6 @@ CATASTROPHISING_TERMS: frozenset[str] = frozenset({
     "destroyed", "devastated", "unbearable", "worst", "end of the world",
     "can't cope", "can't handle",
 })
-
 MIND_READING_PATTERNS: list[str] = [
     r"they think",
     r"he thinks",
@@ -49,40 +38,30 @@ FORTUNE_TELLING_PATTERNS: list[str] = [
     r"i(?:'ll| will) never",
     r"i (?:know|bet) (?:it|this|that) (?:will|won't)",
 ]
-
 EMOTIONAL_REASONING_PATTERNS: list[str] = [
     r"i feel (?:like|that) (?:i am|i'm|it means)",
     r"because i feel .+ (?:it must|it has to|it is) (?:be )?true",
     r"i feel (?:worthless|stupid|like a failure|like a loser)",
 ]
-
 LABELLING_TERMS: frozenset[str] = frozenset({
     "loser", "failure", "idiot", "stupid", "worthless", "incompetent",
     "useless", "pathetic", "hopeless", "moron",
 })
-
 _FIRST_PERSON = frozenset({"i", "me", "my", "myself", "mine"})
-
 @dataclass
 class Features:
     text: str
-
     absolutist_count: int = 0
     absolutist_terms: list[str] = field(default_factory=list)
-
     catastrophising_count: int = 0
     catastrophising_terms: list[str] = field(default_factory=list)
-
     mind_reading: bool = False
     fortune_telling: bool = False
     emotional_reasoning: bool = False
-
     self_labelling: bool = False
     labelling_terms: list[str] = field(default_factory=list)
-
     negation_present: bool = False
     personal_pronoun_ratio: float = 0.0
-
     sentence_count: int = 0
     word_count: int = 0
 
@@ -103,7 +82,6 @@ class Features:
             "word_count": self.word_count,
         }
 def extract_features(text: str) -> Features:
-    """Return a populated Features object for the given utterance."""
     nlp = _get_nlp()
     doc = nlp(text)
     lower = text.lower()
@@ -125,9 +103,7 @@ def extract_features(text: str) -> Features:
             f.catastrophising_terms.append(term)
 
     f.mind_reading = any(re.search(p, lower) for p in MIND_READING_PATTERNS)
-
     f.fortune_telling = any(re.search(p, lower) for p in FORTUNE_TELLING_PATTERNS)
-
     f.emotional_reasoning = any(
         re.search(p, lower) for p in EMOTIONAL_REASONING_PATTERNS
     )
@@ -135,12 +111,11 @@ def extract_features(text: str) -> Features:
     found = [t for t in LABELLING_TERMS if re.search(r"\b" + re.escape(t) + r"\b", lower)]
     f.self_labelling = bool(found)
     f.labelling_terms = found
-
     f.negation_present = any(t.dep_ == "neg" for t in doc)
-
     if tokens:
         fp_count = sum(1 for t in tokens if t.text.lower() in _FIRST_PERSON)
         f.personal_pronoun_ratio = fp_count / len(tokens)
 
     print(f"[feature_extractor] {f.to_dict()}")
     return f
+
