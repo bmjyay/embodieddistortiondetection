@@ -1,13 +1,9 @@
 """Scikit-learn baseline classifiers for distortion detection.
 
-Provides logistic regression and SVM baselines that can be trained on a
+Offers logistic regression and SVM baselines that can be trained on a
 labelled corpus and used as an offline alternative to the Claude API.
-Useful for:
-  - Validating the LLM classifier against a ground-truth dataset
-  - Offline operation when WiFi is unavailable and the heuristic isn't enough
-  - Calibration analysis (sklearn's CalibratedClassifierCV)
 
-Usage:
+From:
     from baseline_classifier import BaselineClassifier
     clf = BaselineClassifier(model="lr")
     clf.train(texts, labels)
