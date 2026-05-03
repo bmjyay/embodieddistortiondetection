@@ -16,7 +16,7 @@ CLAUDE_MODEL = "claude-opus-4-6"
 I2C_BUS = 1
 DRV2605_ADDR = 0x5A
 HAPTIC_EFFECT = 1
-
+# eek so gona have to put  apause on haptic, drv2605
 AUDIO_FEEDBACK_MODE = "always"
 AUDIO_OUTPUT_TARGET = "alsa_output.platform-107c701400.hdmi.hdmi-stereo"
 AUDIO_OUTPUT_VOLUME = 1.0
