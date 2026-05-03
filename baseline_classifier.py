@@ -1,17 +1,4 @@
-"""Scikit-learn baseline classifiers for distortion detection.
-
-Offers logistic regression and SVM baselines that can be trained on a
-labelled corpus and used as an offline alternative to the Claude API.
-
-From:
-    from baseline_classifier import BaselineClassifier
-    clf = BaselineClassifier(model="lr")
-    clf.train(texts, labels)
-    prediction = clf.predict_single(text, features)
-"""
-
 from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Literal
 
@@ -26,7 +13,6 @@ from feature_extractor import Features
 
 
 def _feature_vector(features: Features) -> list[float]:
-    """Convert a Features object to a numeric vector for sklearn models."""
     return [
         features.absolutist_count,
         features.catastrophising_count,
@@ -48,7 +34,6 @@ class BaselinePrediction:
 
 
 class BaselineClassifier:
-    """Thin wrapper around sklearn Pipeline (TF-IDF + LR/SVM)."""
 
     def __init__(self, model: Literal["lr", "svm"] = "lr") -> None:
         if model == "svm":
@@ -65,26 +50,12 @@ class BaselineClassifier:
         self._trained = False
 
     def train(self, texts: list[str], labels: list[str]) -> None:
-        """Fit the classifier on a labelled corpus.
-
-        Parameters
-        ----------
-        texts:
-            Raw utterance strings.
-        labels:
-            Corresponding distortion-type labels (use 'none' for clean speech).
-        """
         self._pipeline.fit(texts, labels)
         self._classes = list(self._pipeline.classes_)
         self._trained = True
         print(f"[baseline] Trained on {len(texts)} examples, {len(self._classes)} classes")
 
     def predict_single(self, text: str, features: Features | None = None) -> BaselinePrediction:
-        """Return the top prediction and calibrated confidence for one utterance.
-
-        ``features`` is accepted but currently unused — reserved for a future
-        hybrid model that combines TF-IDF with the hand-crafted feature vector.
-        """
         if not self._trained:
             raise RuntimeError("Call train() before predict_single()")
 
@@ -96,7 +67,6 @@ class BaselineClassifier:
         )
 
     def evaluate(self, texts: list[str], labels: list[str]) -> dict:
-        """Return accuracy and a per-class report dict."""
         from sklearn.metrics import classification_report
 
         preds = self._pipeline.predict(texts)
