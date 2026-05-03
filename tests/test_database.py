@@ -1,5 +1,3 @@
-"""Unit tests for database.py — uses an in-memory SQLite path."""
-
 import os
 import sys
 import tempfile
