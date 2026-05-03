@@ -1,8 +1,7 @@
-"""Stage 4: Classify cognitive distortions via Claude API.
+"""step 3: classify cognitive distortions
 
-Sends the utterance text and extracted linguistic features to Claude as
-structured JSON.  Falls back to a rule-based heuristic if the API is
-unavailable (e.g. no WiFi during a study session).
+sends the utterance text and extracted linguistic features to Claude as
+structured JSON
 """
 
 from __future__ import annotations
@@ -17,10 +16,6 @@ from config import CLAUDE_MODEL, CONFIDENCE_THRESHOLD
 from feature_extractor import Features
 
 _client: anthropic.Anthropic | None = None
-
-#prompt 
-
-
 _SYSTEM_PROMPT = """\
 You are an expert cognitive behavioural therapy (CBT) analyst.  Your task is \
 to classify spoken utterances for cognitive distortions.
@@ -74,8 +69,6 @@ class Classification:
             "triggered": self.triggered,
         }
 
-
-# some helpers
 def _get_client() -> anthropic.Anthropic:
     global _client
     if _client is None:
@@ -89,7 +82,7 @@ def _get_client() -> anthropic.Anthropic:
 
 
 def _heuristic_classify(features: Features) -> tuple[str, float, str]:
-    """Simple rule-based fallback used when the Claude API is unavailable."""
+    """rule-based fallback used when the Claude API is unavailable."""
     if features.absolutist_count >= 2:
         terms = ", ".join(features.absolutist_terms)
         return (
@@ -125,13 +118,10 @@ def _heuristic_classify(features: Features) -> tuple[str, float, str]:
         )
     return "none", 0.0, ""
 
-
-# api (public) 
-
 def classify(text: str, features: Features) -> Classification:
-    """Send utterance + features to Claude and return a Classification.
+    """send utterance + features to Claude and return a Classification.
 
-    Falls back to the rule-based heuristic on any API or parse error.
+    falls back to the rule-based heuristic on any API or parse error.
     """
     user_message = json.dumps({"utterance": text, "features": features.to_dict()}, indent=2)
 
@@ -153,14 +143,11 @@ def classify(text: str, features: Features) -> Classification:
         confidence = float(data.get("confidence", 0.0))
         explanation = str(data.get("explanation", ""))
     except EnvironmentError:
-        # API key missing — fall back immediately
         distortion_type, confidence, explanation = _heuristic_classify(features)
     except (anthropic.APIError, json.JSONDecodeError, KeyError, IndexError) as exc:
         print(f"[classifier] API/parse error ({type(exc).__name__}) — using heuristic")
         distortion_type, confidence, explanation = _heuristic_classify(features)
-
     triggered = distortion_type != "none" and confidence >= CONFIDENCE_THRESHOLD
-
     result = Classification(
         distortion_type=distortion_type,
         confidence=confidence,
