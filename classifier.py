@@ -1,65 +1,20 @@
-"""step 3: classify cognitive distortions
-
-sends the utterance text and extracted linguistic features to Claude as
-structured JSON
-"""
-
 from __future__ import annotations
-
 import json
 import os
 from dataclasses import dataclass
-
 import anthropic
-
 from config import CLAUDE_MODEL, CONFIDENCE_THRESHOLD
 from feature_extractor import Features
 
 _client: anthropic.Anthropic | None = None
-_SYSTEM_PROMPT = """\
-You are an expert cognitive behavioural therapy (CBT) analyst.  Your task is \
-to classify spoken utterances for cognitive distortions.
-
-You will receive a JSON object with two keys:
-  "utterance" — the transcribed speech
-  "features"  — extracted linguistic signals (absolutist terms, catastrophising \
-language, etc.)
-
-Respond ONLY with a valid JSON object — no markdown fences, no preamble.
-Schema:
-{
-  "distortion_type": "<type or 'none'>",
-  "confidence": <float 0.0–1.0>,
-  "explanation": "<1–2 sentence plain-English explanation suitable for the speaker>"
-}
-
-Distortion types and definitions:
-- all-or-nothing thinking: seeing things in absolute, black-and-white terms
-- catastrophising: blowing things out of proportion, assuming the worst
-- mind reading: assuming you know what others think without evidence
-- fortune telling: predicting a negative future as if it were certain fact
-- emotional reasoning: treating feelings as objective facts about reality
-- labelling: applying a sweeping negative label to self or others
-- should statements: rigid rules about how you/others must behave
-- overgeneralisation: broad conclusions drawn from a single event
-- mental filter: focusing exclusively on negatives while ignoring positives
-- disqualifying the positive: dismissing positive experiences as irrelevant
-- magnification or minimisation: magnifying flaws or shrinking strengths
-- personalisation: blaming yourself for events outside your control
-- none: no clear cognitive distortion detected
-
-Guidelines:
-- Be conservative: prefer 'none' when evidence is weak or ambiguous
-- Confidence should reflect genuine certainty, not be inflated
-- Explanation should be empathetic and helpful, not clinical or judgmental
-"""
+_SYSTEM_PROMPT = 'You are an expert cognitive behavioural therapy (CBT) analyst.  Your task is to classify spoken utterances for cognitive distortions.\n\nYou will receive a JSON object with two keys:\n  "utterance" — the transcribed speech\n  "features"  — extracted linguistic signals (absolutist terms, catastrophising language, etc.)\n\nRespond ONLY with a valid JSON object — no markdown fences, no preamble.\nSchema:\n{\n  "distortion_type": "<type or \'none\'>",\n  "confidence": <float 0.0–1.0>,\n  "explanation": "<1–2 sentence plain-English explanation suitable for the speaker>"\n}\n\nDistortion types and definitions:\n- all-or-nothing thinking: seeing things in absolute, black-and-white terms\n- catastrophising: blowing things out of proportion, assuming the worst\n- mind reading: assuming you know what others think without evidence\n- fortune telling: predicting a negative future as if it were certain fact\n- emotional reasoning: treating feelings as objective facts about reality\n- labelling: applying a sweeping negative label to self or others\n- should statements: rigid rules about how you/others must behave\n- overgeneralisation: broad conclusions drawn from a single event\n- mental filter: focusing exclusively on negatives while ignoring positives\n- disqualifying the positive: dismissing positive experiences as irrelevant\n- magnification or minimisation: magnifying flaws or shrinking strengths\n- personalisation: blaming yourself for events outside your control\n- none: no clear cognitive distortion detected\n\nGuidelines:\n- Be conservative: prefer \'none\' when evidence is weak or ambiguous\n- Confidence should reflect genuine certainty, not be inflated\n- Explanation should be empathetic and helpful, not clinical or judgmental\n'
 
 @dataclass
 class Classification:
     distortion_type: str
     confidence: float
     explanation: str
-    triggered: bool  # True when confidence >= CONFIDENCE_THRESHOLD
+    triggered: bool
 
     def to_dict(self) -> dict:
         return {
@@ -80,9 +35,7 @@ def _get_client() -> anthropic.Anthropic:
         _client = anthropic.Anthropic(api_key=api_key)
     return _client
 
-
 def _heuristic_classify(features: Features) -> tuple[str, float, str]:
-    """rule-based fallback used when the Claude API is unavailable."""
     if features.absolutist_count >= 2:
         terms = ", ".join(features.absolutist_terms)
         return (
@@ -119,10 +72,6 @@ def _heuristic_classify(features: Features) -> tuple[str, float, str]:
     return "none", 0.0, ""
 
 def classify(text: str, features: Features) -> Classification:
-    """send utterance + features to Claude and return a Classification.
-
-    falls back to the rule-based heuristic on any API or parse error.
-    """
     user_message = json.dumps({"utterance": text, "features": features.to_dict()}, indent=2)
 
     distortion_type = "none"
@@ -143,6 +92,7 @@ def classify(text: str, features: Features) -> Classification:
         confidence = float(data.get("confidence", 0.0))
         explanation = str(data.get("explanation", ""))
     except EnvironmentError:
+
         distortion_type, confidence, explanation = _heuristic_classify(features)
     except (anthropic.APIError, json.JSONDecodeError, KeyError, IndexError) as exc:
         print(f"[classifier] API/parse error ({type(exc).__name__}) — using heuristic")
